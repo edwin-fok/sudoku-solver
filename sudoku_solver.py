@@ -1,16 +1,3 @@
-tester_board = [
-    [5, 3, 0, 0, 7, 0, 0, 0, 0],
-    [6, 0, 0, 1, 9, 5, 0, 0, 0],
-    [0, 9, 8, 0, 0, 0, 0, 6, 0],
-    [8, 0, 0, 0, 6, 0, 0, 0, 3],
-    [4, 0, 0, 8, 0, 3, 0, 0, 1],
-    [7, 0, 0, 0, 2, 0, 0, 0, 6],
-    [0, 6, 0, 0, 0, 0, 2, 8, 0],
-    [0, 0, 0, 4, 1, 9, 0, 0, 5],
-    [0, 0, 0, 0, 8, 0, 0, 7, 9]
-]
-
-
 def display_board(board: list[list[int]]):
     """
     Displays a Sudoku board in a visually appealing format.
@@ -42,15 +29,69 @@ def display_board(board: list[list[int]]):
 
 def find_empty_square(board: list[list[int]]) -> tuple[int, int] | None:
     """
-    Attempts to find the position of an empty square of a Sudoku board.
+    Attempts to find the position of an empty square of a Sudoku board that
+    contains the least number of options.
 
     Returns a tuple with the row number and column number of the first empty
     square, and None if there are no empty squares.
     """
+    options = {}
+
     for i in range(len(board)):
         for j in range(len(board[0])):
             if board[i][j] == 0:
-                return (i, j)
+                pos = (i, j)
+                num_options = get_options(board, pos)
+                options[pos] = num_options
+
+    if not options:
+        return None
+
+    return min(options, key=options.get)
+
+
+def get_options(board: list[list[int]], pos: tuple[int, int]) -> int:
+    """
+    Returns the number of options available for the specified position.
+    """
+    taken_nums = get_taken_nums(board, pos)
+    digits = [x for x in range(1, 10)]
+
+    return len([y for y in digits if y not in taken_nums])
+
+
+def get_taken_nums(board: list[list[int]], pos: tuple[int, int]) -> list[int]:
+    """
+    Returns a list of numbers that are already taken and cannot be used
+    at the position specified.
+    """
+    row = pos[0]
+    col = pos[1]
+    taken_nums = []
+
+    # Add numbers in the same row
+    for num in board[row]:
+        if num != 0 and num not in taken_nums:
+            taken_nums.append(num)
+
+    # Add numbers in the same column
+    for i in range(len(board)):
+        num = board[i][col]
+        if num != 0 and num not in taken_nums:
+            taken_nums.append(num)
+
+    # Calculate the 3x3 box the position is in
+    box_row = row // 3
+    box_col = col // 3
+
+    # Add numbers in the box the position is in
+    for j in range(box_row * 3, box_row * 3 + 3):
+        for k in range(box_col * 3, box_col * 3 + 3):
+            num = board[j][k]
+            if num != 0 and num not in taken_nums:
+                taken_nums.append(num)
+
+    return taken_nums
 
 
 def is_valid(board: list[list[int]], new_num: int, pos: tuple[int, int]) -> bool:
@@ -65,29 +106,7 @@ def is_valid(board: list[list[int]], new_num: int, pos: tuple[int, int]) -> bool
         new_num: The number that wishes to be inserted into the board
         pos: The position of where the new_num wishes to be inserted
     """
-    row = pos[0]
-    col = pos[1]
-
-    # Check if num exists in the row
-    for num in board[row]:
-        if num == new_num:
-            return False
-
-    # Check if num exists in the column
-    for i in range(len(board)):
-        if board[i][col] == new_num:
-            return False
-
-    # Check num is not in the 3x3 box
-    box_row = row // 3
-    box_col = col // 3
-
-    for j in range(box_row * 3, box_row + 3):
-        for k in range(box_col * 3, box_col * 3 + 3):
-            if board[j][k] == new_num:
-                return False
-
-    return True
+    return new_num not in get_taken_nums(board, pos)
 
 
 def solve_board(board: list[list[int]]) -> bool:
@@ -131,14 +150,14 @@ def convert_board(file: str) -> list[list[int]]:
 
         # Check if there are 9 rows
         if len(lines) != 9:
-            return None
+            raise ValueError("Board must be 9x9 and have only digits")
 
         for line in lines:
             row = []
             for num in line.split():
                 # Check if all numbers are digits and there are 9 columns
                 if not 0 <= int(num) <= 9 or len(line.split()) != 9:
-                    return None
+                    raise ValueError("Board must be 9x9 and have only digits")
 
                 row.append(int(num))
 
@@ -166,6 +185,8 @@ def main():
                 break
         except FileNotFoundError:
             print("File not found. Please input a valid file path.")
+        except ValueError as e:
+            print(e)
 
     solve_board(board)
 
