@@ -127,7 +127,24 @@ def convert_board(file: str) -> list[list[int]]:
     """
     with open(file, 'r') as file:
         lines = file.readlines()
-        return [[int(num) for num in line.split()] for line in lines]
+        board = []
+
+        # Check if there are 9 rows
+        if len(lines) != 9:
+            return None
+
+        for line in lines:
+            row = []
+            for num in line.split():
+                # Check if all numbers are digits and there are 9 columns
+                if not 0 <= int(num) <= 9 or len(line.split()) != 9:
+                    return None
+
+                row.append(int(num))
+
+            board.append(row)
+
+    return board
 
 
 def main():
@@ -140,7 +157,13 @@ def main():
         # Check if the file path exists
         try:
             board = convert_board(input_board)
-            break
+
+            # Check if board is 9x9 and all numbers are digits.
+            if not board:
+                print("The board you wish to solve is invalid.")
+                continue
+            else:
+                break
         except FileNotFoundError:
             print("File not found. Please input a valid file path.")
 
