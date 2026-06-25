@@ -119,3 +119,25 @@ def solve_board(board: list[list[int]]) -> bool:
             board[row][col] = 0
 
     return False
+
+
+def convert_board(file: str):
+    with open(file, 'r') as file:
+        lines = file.readlines()
+        return [[int(num) for num in line.split()] for line in lines]
+
+
+def play():
+    while True:
+        input_board = input("Enter the file path of your board: ")
+        try:
+            board = convert_board(input_board)
+            break
+        except FileNotFoundError:
+            print("File not found. Please input a valid file path.")
+
+    solve_board(board)
+
+
+if __name__ == "__main__":
+    play()
