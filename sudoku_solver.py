@@ -121,15 +121,23 @@ def solve_board(board: list[list[int]]) -> bool:
     return False
 
 
-def convert_board(file: str):
+def convert_board(file: str) -> list[list[int]]:
+    """
+    Converts a sudoku board in a text file format to the list[list[int]] format.
+    """
     with open(file, 'r') as file:
         lines = file.readlines()
         return [[int(num) for num in line.split()] for line in lines]
 
 
-def play():
+def main():
+    """
+    Conducts the main functionality of the Sudoku solver.
+    """
     while True:
         input_board = input("Enter the file path of your board: ")
+
+        # Check if the file path exists
         try:
             board = convert_board(input_board)
             break
@@ -140,4 +148,4 @@ def play():
 
 
 if __name__ == "__main__":
-    play()
+    main()
