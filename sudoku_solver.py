@@ -27,9 +27,6 @@ def display_board(board: list[list[int]]):
     print(" ------- ------- ------- ")
 
 
-print("Hello, world bla the bla")
-
-
 def find_empty_square(board: list[list[int]]) -> tuple[int, int] | None:
     """
     Attempts to find the position of an empty square of a Sudoku board that
